@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Choose Your Gift</title>
+  <style>
+    :root {
+      --bg: #060606;
+      --bg-soft: #0d0d0d;
+      --text: #f3f3f0;
+      --muted: rgba(243, 243, 240, 0.72);
+      --line: rgba(255, 255, 255, 0.08);
+      --glow: rgba(255, 255, 255, 0.16);
+      --glow-strong: rgba(255, 255, 255, 0.28);
+      --card: rgba(255, 255, 255, 0.04);
+      --shadow: 0 0 40px rgba(255, 255, 255, 0.06);
+      --radius: 24px;
+      --transition: 320ms ease;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top, rgba(255,255,255,0.06), transparent 30%),
+        radial-gradient(circle at 20% 80%, rgba(255,255,255,0.03), transparent 26%),
+        linear-gradient(180deg, #0a0a0a 0%, #050505 55%, #020202 100%);
+      color: var(--text);
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.06;
+      background-image:
+        repeating-linear-gradient(
+          0deg,
+          rgba(255,255,255,0.08) 0,
+          rgba(255,255,255,0.08) 1px,
+          transparent 1px,
+          transparent 3px
+        );
+      mix-blend-mode: soft-light;
+    }
+
+    body::after {
+      content: "";
+      position: fixed;
+      inset: -20%;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 30% 30%, rgba(255,255,255,0.035), transparent 22%),
+        radial-gradient(circle at 70% 60%, rgba(255,255,255,0.025), transparent 18%),
+        radial-gradient(circle at 50% 80%, rgba(255,255,255,0.02), transparent 20%);
+      filter: blur(60px);
+      animation: drift 20s ease-in-out infinite alternate;
+    }
+
+    @keyframes drift {
+      from { transform: translate3d(0, 0, 0) scale(1); }
+      to { transform: translate3d(1.5%, -1.5%, 0) scale(1.03); }
+    }
+
+    .page {
+      width: min(100%, 820px);
+      margin: 0 auto;
+      padding: 0 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    section {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 72px 0;
+    }
+
+    .stack {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+
+    .eyebrow {
+      letter-spacing: 0.32em;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      color: var(--muted);
+      opacity: 0;
+      transform: translateY(16px);
+      animation: fadeUp 900ms ease forwards;
+      animation-delay: 120ms;
+    }
+
+    h1,
+    h2,
+    p {
+      margin: 0;
+      font-weight: 400;
+    }
+
+    .landing-copy {
+      max-width: 720px;
+      display: grid;
+      gap: 28px;
+    }
+
+    .landing-line {
+      font-size: clamp(2.6rem, 8vw, 5.5rem);
+      line-height: 0.98;
+      letter-spacing: -0.04em;
+      opacity: 0;
+      transform: translateY(24px);
+      animation: fadeUp 900ms ease forwards;
+    }
+
+    .landing-line.delay-1 { animation-delay: 280ms; }
+    .landing-line.delay-2 { animation-delay: 650ms; }
+
+    .spacer {
+      height: 28px;
+    }
+
+    .subtle {
+      font-size: clamp(1rem, 2vw, 1.2rem);
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      opacity: 0;
+      transform: translateY(24px);
+      animation: fadeUp 900ms ease forwards;
+      animation-delay: 1020ms;
+    }
+
+    .choice-wrap {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .choice-heading {
+      font-size: clamp(2rem, 5vw, 3.4rem);
+      letter-spacing: -0.04em;
+      opacity: 0;
+      transform: translateY(24px);
+    }
+
+    .choice-heading.in-view,
+    .choice-note.in-view,
+    .choices.in-view,
+    .reveal.in-view {
+      animation: fadeUp 850ms ease forwards;
+    }
+
+    .choice-note {
+      font-size: 0.98rem;
+      color: var(--muted);
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0;
+      transform: translateY(24px);
+      animation-delay: 120ms;
+    }
+
+    .choices {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(140px, 200px));
+      gap: 18px;
+      margin-top: 12px;
+      opacity: 0;
+      transform: translateY(24px);
+      animation-delay: 240ms;
+    }
+
+    .choice-btn {
+      appearance: none;
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+      color: var(--text);
+      border-radius: var(--radius);
+      min-height: 180px;
+      width: 100%;
+      font-size: clamp(2.3rem, 5vw, 3rem);
+      cursor: pointer;
+      transition:
+        transform var(--transition),
+        border-color var(--transition),
+        box-shadow var(--transition),
+        background var(--transition),
+        opacity var(--transition);
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+      backdrop-filter: blur(6px);
+    }
+
+    .choice-btn::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(255,255,255,0.1), transparent 60%);
+      opacity: 0;
+      transition: opacity var(--transition);
+    }
+
+    .choice-btn:hover,
+    .choice-btn:focus-visible {
+      transform: translateY(-4px) scale(1.01);
+      border-color: rgba(255,255,255,0.18);
+      box-shadow: 0 0 28px var(--glow), 0 0 70px rgba(255,255,255,0.06);
+      outline: none;
+    }
+
+    .choice-btn:hover::before,
+    .choice-btn:focus-visible::before {
+      opacity: 1;
+    }
+
+    .choice-btn.active {
+      border-color: rgba(255,255,255,0.26);
+      box-shadow: 0 0 34px var(--glow-strong), 0 0 90px rgba(255,255,255,0.07);
+    }
+
+    .choice-btn.locked {
+      opacity: 0.38;
+      transform: none;
+      box-shadow: none;
+      cursor: default;
+    }
+
+    .choice-btn.locked:hover::before {
+      opacity: 0;
+    }
+
+    .reveal {
+      margin-top: 18px;
+      min-height: 68px;
+      padding: 18px 20px;
+      border-radius: 18px;
+      border: 1px solid rgba(255,255,255,0.08);
+      background: var(--card);
+      width: min(100%, 520px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transform: translateY(24px);
+    }
+
+    .reveal-text {
+      font-size: clamp(1.1rem, 2.5vw, 1.45rem);
+      letter-spacing: 0.02em;
+      color: var(--text);
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 360ms ease, transform 360ms ease;
+    }
+
+    .reveal.visible {
+      opacity: 1 !important;
+      transform: translateY(0) !important;
+    }
+
+    .reveal.visible .reveal-text {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .footnote {
+      color: rgba(243,243,240,0.5);
+      font-size: 0.9rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-top: 18px;
+    }
+
+    .scroll-cue {
+      position: absolute;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      color: rgba(243,243,240,0.45);
+      font-size: 0.8rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      opacity: 0;
+      animation: fadeUp 900ms ease forwards, pulse 2.8s ease-in-out 1.8s infinite;
+      animation-delay: 1350ms;
+    }
+
+    .choice-confirmed {
+      margin-top: 10px;
+      font-size: 0.95rem;
+      color: rgba(243,243,240,0.58);
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      opacity: 0;
+      transition: opacity 400ms ease;
+    }
+
+    .choice-confirmed.visible {
+      opacity: 1;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(24px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.22; }
+      50% { opacity: 0.55; }
+    }
+
+    @media (max-width: 640px) {
+      section {
+        padding: 56px 0;
+      }
+
+      .choices {
+        grid-template-columns: 1fr;
+        width: 100%;
+      }
+
+      .choice-btn {
+        min-height: 150px;
+      }
+
+      .spacer {
+        height: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <section id="landing">
+      <div class="stack">
+        <div class="eyebrow">Choose your gift</div>
+        <div class="landing-copy">
+          <h1 class="landing-line delay-1">April.<br>One day.<br>No details.</h1>
+          <div class="spacer" aria-hidden="true"></div>
+          <p class="landing-line delay-2">You choose what happens<br>but choose wisely</p>
+        </div>
+        <p class="subtle">Three options. One decision.</p>
+      </div>
+      <div class="scroll-cue">Enter</div>
+    </section>
+
+    <section id="choice">
+      <div class="choice-wrap">
+        <p class="choice-note observe">The reveal begins here</p>
+        <h2 class="choice-heading observe">Choose your gift</h2>
+
+        <div class="choices observe" role="group" aria-label="Birthday experience choices">
+          <button
+            class="choice-btn"
+            data-choice="Blacksmith"
+            data-message="Fire. Steel. Something you’ll keep."
+            aria-controls="reveal"
+            aria-expanded="false"
+          >
+            <span aria-hidden="true">⚒️</span>
+          </button>
+
+          <button
+            class="choice-btn"
+            data-choice="Whiskey tasting"
+            data-message="Oak. Time. Something you’ll taste."
+            aria-controls="reveal"
+            aria-expanded="false"
+          >
+            <span aria-hidden="true">🥃</span>
+          </button>
+
+          <button
+            class="choice-btn"
+            data-choice="Highlands hike"
+            data-message="Wind. Silence. Something you’ll remember."
+            aria-controls="reveal"
+            aria-expanded="false"
+          >
+            <span aria-hidden="true">🐑</span>
+          </button>
+        </div>
+
+        <div class="reveal observe" id="reveal" aria-live="polite">
+          <p class="reveal-text"></p>
+        </div>
+
+        <p class="choice-confirmed" id="choice-confirmed">It’s decided.</p>
+        <p class="footnote">No second clues.</p>
+      </div>
+    </section>
+  </main>
+
+  <audio id="bg-music" loop>
+    <source src="music.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    const music = document.getElementById('bg-music');
+    let musicStarted = false;
+    let choiceLocked = false;
+
+    const observedElements = document.querySelectorAll('.observe');
+    const reveal = document.getElementById('reveal');
+    const revealText = reveal.querySelector('.reveal-text');
+    const buttons = document.querySelectorAll('.choice-btn');
+    const confirmedText = document.getElementById('choice-confirmed');
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('in-view');
+        }
+      });
+    }, { threshold: 0.2 });
+
+    observedElements.forEach((element) => observer.observe(element));
+
+    buttons.forEach((button) => {
+      button.addEventListener('click', async () => {
+        if (choiceLocked) return;
+        choiceLocked = true;
+
+        if (!musicStarted && music) {
+          music.volume = 0.3;
+          music.play().catch((err) => {
+            console.error('Music failed to play:', err);
+          });
+          musicStarted = true;
+        }
+
+        const message = button.dataset.message;
+        const choiceName = button.dataset.choice;
+        const emoji = button.textContent.trim();
+
+        buttons.forEach((btn) => {
+          btn.classList.remove('active');
+          btn.setAttribute('aria-expanded', 'false');
+          if (btn !== button) {
+            btn.classList.add('locked');
+            btn.disabled = true;
+          }
+        });
+
+        button.classList.add('active');
+        button.setAttribute('aria-expanded', 'true');
+        button.disabled = true;
+
+        reveal.classList.add('visible');
+        revealText.style.opacity = '0';
+        revealText.style.transform = 'translateY(8px)';
+
+        window.setTimeout(() => {
+          revealText.textContent = message;
+          revealText.style.opacity = '1';
+          revealText.style.transform = 'translateY(0)';
+          reveal.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 120);
+
+        window.setTimeout(() => {
+          confirmedText.classList.add('visible');
+        }, 500);
+
+        try {
+          const response = await fetch('https://formspree.io/f/xjgpwzpb', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json'
+            },
+            body: JSON.stringify({
+              choice: choiceName,
+              clue: message,
+              emoji: emoji,
+              chosenAt: new Date().toISOString()
+            })
+          });
+
+          if (!response.ok) {
+            console.error('Formspree submission failed with status:', response.status);
+          }
+        } catch (error) {
+          console.error('Form submission failed:', error);
+        }
+      });
+    });
+  </script>
+</body>
+</html>
